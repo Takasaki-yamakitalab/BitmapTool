@@ -21,16 +21,40 @@ void drawLetter(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x, int y, 
     drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, sg_dict[c], scale, color);
 }
 
-void drawString(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x, int y, const std::string& str, int scale, uint32_t color) {
+void drawString(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x1, int y1, const std::string& str, int scale, uint32_t color) {
+    int x = x1;
+    int y = y1;
     for (auto& c : str) {
-        drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, sg_dict[std::string(1, c)], scale, color);
-        x += sg_dict[std::string(1, c)].width;
+        if (c == '\n') {
+            x = x1;
+            y += sg_dict[" "].height;
+            continue;
+        }
+        Glyph g = sg_dict[std::string(1, c)];
+        if (x + g.width >= fbWidth) {
+            x = x1;
+            y += g.height;
+        }
+        drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, g, scale, color);
+        x += g.width;
     }
 }
-void drawString(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x, int y, const std::vector<std::string>& str, int scale, uint32_t color) {
+void drawString(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x1, int y1, const std::vector<std::string>& str, int scale, uint32_t color) {
+    int x = x1;
+    int y = y1;
     for (auto& c : str) {
-        drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, sg_dict[c], scale, color);
-        x += sg_dict[c].width;
+        if (c == "\n") {
+            x = x1;
+            y += sg_dict[" "].height;
+            continue;
+        }
+        Glyph g = sg_dict[c];
+        if (x + g.width >= fbWidth) {
+            x = x1;
+            y += g.height;
+        }
+        drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, g, scale, color);
+        x += g.width;
     }
 }
 
