@@ -1,50 +1,36 @@
 #include <BitmapTool/bmp.hpp>
+#include <unordered_map>
 #include <stdarg.h>
 #include <stdio.h>
 
 namespace bmp {
-static std::vector<Glyph> sg_glyphs;
-static std::vector<std::string> sg_names;
+static std::unordered_map<std::string, Glyph> sg_dict;
 
 int loadLetterGlyph(const std::vector<Glyph>& glyphs, const std::vector<std::string>& names) {
-    sg_glyphs = glyphs;
-    sg_names = names;
+    size_t size = std::min(glyphs.size(), names.size());
+    for (size_t i = 0; i < size; i++) {
+        sg_dict[names[i]] = glyphs[i];
+    }
     return 0;
 }
 
 void drawLetter(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x, int y, const char c, int scale, uint32_t color) {
-    for (int i = 0; i < sg_names.size(); i++) {
-        if (sg_names[i] == std::string(1, c)) {
-            drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, sg_glyphs[i], scale, color);
-        }
-    }
+    drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, sg_dict[std::string(1, c)], scale, color);
 }
 void drawLetter(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x, int y, const std::string& c, int scale, uint32_t color) {
-    for (int i = 0; i < sg_names.size(); i++) {
-        if (sg_names[i] == c) {
-            drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, sg_glyphs[i], scale, color);
-        }
-    }
+    drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, sg_dict[c], scale, color);
 }
 
 void drawString(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x, int y, const std::string& str, int scale, uint32_t color) {
     for (auto& c : str) {
-        for (int i = 0; i < sg_names.size(); i++) {
-            if (sg_names[i] == std::string(1, c)) {
-                drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, sg_glyphs[i], scale, color);
-                x += sg_glyphs[i].width * scale;
-            }
-        }
+        drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, sg_dict[std::string(1, c)], scale, color);
+        x += sg_dict[std::string(1, c)].width;
     }
 }
 void drawString(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x, int y, const std::vector<std::string>& str, int scale, uint32_t color) {
     for (auto& c : str) {
-        for (int i = 0; i < sg_names.size(); i++) {
-            if (sg_names[i] == c) {
-                drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, sg_glyphs[i], scale, color);
-                x += sg_glyphs[i].width * scale;
-            }
-        }
+        drawGlyph(frameBuffer, fbWidth, fbHeight, x, y, sg_dict[c], scale, color);
+        x += sg_dict[c].width;
     }
 }
 
