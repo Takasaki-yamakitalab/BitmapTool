@@ -10,7 +10,11 @@ if (ANDROID)
     set(CMAKE_ANDROID_STL_TYPE c++_static)
 endif()
 
-set(SRC src/bmp.cpp)
+set(SRC
+    src/bmp.cpp
+    src/bmp_letters.cpp
+    src/bmp_multibyte.cpp
+)
 
 if(MSVC)
     if(CMAKE_CXX_FLAGS MATCHES "/W[0-4]")
