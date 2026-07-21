@@ -18,7 +18,7 @@ struct BMPInfoHeader {
     int32_t biWidth;
     int32_t biHeight;
     uint16_t biPlanes;
-    uint16_t biBitConunt;
+    uint16_t biBitCount;
     uint32_t biCompression;
     uint32_t biSizeImage;
     int32_t biXPelsPerMeter;

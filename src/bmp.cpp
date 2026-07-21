@@ -27,7 +27,7 @@ Image loadBMP1bit(const char* data, size_t size) {
     if (fh.bfType != 0x4D42) {
         return img;
     }
-    if (ih.biBitConunt != 1) {
+    if (ih.biBitCount != 1) {
         return img;
     }
     img.width = ih.biWidth;
@@ -405,7 +405,7 @@ void save32bitBMP(const std::string& fname, int width, int height, const uint32_
     bih.biWidth = width;
     bih.biHeight = -height;
     bih.biPlanes = 1;
-    bih.biBitConunt = 32;
+    bih.biBitCount = 32;
     bih.biCompression = 0;
     bih.biSizeImage = dataSize;
     bih.biXPelsPerMeter = 0;
