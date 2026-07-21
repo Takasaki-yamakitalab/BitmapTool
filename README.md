@@ -24,3 +24,6 @@ cmake --install .
 
 # Description
 
+MathRenderer で使ってたやつ。
+
+もとは一体だったが、別プロジェクトでこの部分だけ使いたかったので分離した。
