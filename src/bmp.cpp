@@ -20,6 +20,8 @@ Image loadBMP1bit(const std::string& filename) {
 Image loadBMP1bit(const char* data, size_t size) {
     Image img = {-1, -1, std::vector<uint8_t>(0)};
     if (data == NULL) return img;
+    if (size < sizeof(BMPFileHeader) + sizeof(BMPInfoHeader)) return img;
+
     BMPFileHeader fh;
     BMPInfoHeader ih;
     memcpy(&fh, data, sizeof(fh));
@@ -34,6 +36,8 @@ Image loadBMP1bit(const char* data, size_t size) {
     img.height = std::abs(ih.biHeight);
     size_t rowSize = ((img.width + 31) / 32) * 4;
     img.data.resize(rowSize * img.height);
+
+    if (size < fh.bfOffBits + (rowSize * img.height)) return img;
 
     bool isBottomUp = (ih.biHeight > 0);
     for (int y = 0; y < img.height; y++) {
@@ -222,7 +226,9 @@ void drawCircle(uint32_t* framebuffer, int fbWidth, int fbHeight, int x, int y, 
 
     for (int i = startY; i <= endY; i++) {
         for (int j = startX; j <= endX; j++) {
+            int r2 = (i - y) * (i - y) + (j - x) * (j - x);
             if ((i - y) * (i - y) + (j - x) * (j - x) <= r * r) {
+                if (!fill && r*r - r2 >= 1) continue;
                 framebuffer[i * fbWidth + j] = color;
             }
         }

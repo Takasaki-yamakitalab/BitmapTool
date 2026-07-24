@@ -12,6 +12,8 @@ if (ANDROID)
     set(CMAKE_ANDROID_STL_TYPE c++_static)
 endif()
 
+find_package(DotFont CONFIG REQUIRED)
+
 set(SRC
     src/bmp.cpp
     src/bmp_letters.cpp
@@ -29,6 +31,9 @@ elseif(CMAKE_COMPILER_IS_GNUCC OR CMAKE_COMPILER_IS_GNUCXX)
 endif()
 
 add_library(${PROJECT_NAME} STATIC ${SRC})
+target_link_libraries(${PROJECT_NAME} PUBLIC
+    DotFont::DotFont
+)
 target_include_directories(${PROJECT_NAME} PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
@@ -54,6 +59,8 @@ include(CMakePackageConfigHelpers)
 file(WRITE ${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake.in
     "
 @PACKAGE_INIT@
+include(CMakeFindDependencyMacro)
+find_dependency(DotFont CONFIG REQUIRED)
 include(\${CMAKE_CURRENT_LIST_DIR}/${PROJECT_NAME}Targets.cmake)
     "
 )

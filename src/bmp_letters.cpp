@@ -1,11 +1,20 @@
 #include <BitmapTool/bmp.hpp>
-#include <unordered_map>
+#include <map>
 #include <stdarg.h>
 #include <stdio.h>
+#include <DotFont/dot_font.hpp>
 
 namespace bmp {
-static std::unordered_map<std::string, Glyph> sg_dict;
+static std::map<std::string, Glyph> sg_dict;
 
+int loadLetterGlyph() {
+    sg_dict.clear();
+    Image img = loadBMP1bit((char*)dot_font::img, sizeof(dot_font::img));
+    for (int i = 0; i < sizeof(dot_font::LETTERS)/sizeof(std::string); i++) {
+        sg_dict[dot_font::LETTERS[i]] = bmp::extractGlyph(img, i, 11, 23);
+    }
+    return 0;
+}
 int loadLetterGlyph(const std::vector<Glyph>& glyphs, const std::vector<std::string>& names) {
     size_t size = std::min(glyphs.size(), names.size());
     for (size_t i = 0; i < size; i++) {

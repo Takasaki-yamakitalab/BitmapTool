@@ -92,6 +92,7 @@ void drawCircle(uint32_t* framebuffer, int fbWidth, int fbX1, int fbY1, int fbX2
 void save32bitBMP(const std::string& fname, int width, int height, const uint32_t* framebuffer);
 
 // bmp_letters.cpp
+int loadLetterGlyph();
 int loadLetterGlyph(const std::vector<Glyph>& glyphs, const std::vector<std::string>& names);
 void drawLetter(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x, int y, const char c, int scale = 1,
                 uint32_t color = DEFAULT_FORWARD_COLOR);
