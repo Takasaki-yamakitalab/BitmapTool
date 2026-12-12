@@ -16,6 +16,7 @@ find_package(DotFont CONFIG REQUIRED)
 
 set(SRC
     src/bmp.cpp
+    src/bmp_interface.cpp
     src/bmp_letters.cpp
     src/bmp_multibyte.cpp
 )

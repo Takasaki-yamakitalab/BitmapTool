@@ -188,6 +188,24 @@ void drawLine(uint32_t* framebuffer, int fbWidth, int fbHeight, int x1, int y1, 
     }
 }
 
+void drawBezier2(uint32_t* framebuffer, int fbWidth, int fbHeight, int x1, int y1, int x2, int y2, int x3, int y3,
+                 int weight, uint32_t color, int div) {
+    if (fbWidth < std::min(std::min(x1, x2), x3) || fbHeight < std::min(std::min(y1, y2), y3) ||
+        std::max(std::max(x1, x2), x3) < 0 || std::max(std::max(y1, y2), y3) < 0)
+        return;
+
+    int xs = x1;
+    int ys = y1;
+    for (int i = 0; i < div; i++) {
+        double t = (double)(i + 1) / (double)div;
+        int xg = (int)((1 - t) * (1 - t) * x1 + 2 * t * (1 - t) * x2 + t * t * x3 + 0.5);
+        int yg = (int)((1 - t) * (1 - t) * y1 + 2 * t * (1 - t) * y2 + t * t * y3 + 0.5);
+        drawLine(framebuffer, fbWidth, fbHeight, xs, ys, xg, yg, weight, color);
+        xs = xg;
+        ys = yg;
+    }
+}
+
 void drawRectangle(uint32_t* framebuffer, int fbWidth, int fbHeight, int x1, int y1, int x2, int y2, bool fill,
                    uint32_t color) {
     if (fbWidth < std::min(x1, x2) || fbHeight < std::min(y1, y2) || std::max(x1, x2) < 0 || std::max(y1, y2) < 0)
@@ -228,7 +246,7 @@ void drawCircle(uint32_t* framebuffer, int fbWidth, int fbHeight, int x, int y, 
         for (int j = startX; j <= endX; j++) {
             int r2 = (i - y) * (i - y) + (j - x) * (j - x);
             if ((i - y) * (i - y) + (j - x) * (j - x) <= r * r) {
-                if (!fill && r*r - r2 >= 1) continue;
+                if (!fill && r * r - r2 >= 1) continue;
                 framebuffer[i * fbWidth + j] = color;
             }
         }
@@ -341,6 +359,24 @@ void drawLine(uint32_t* framebuffer, int fbWidth, int fbX1, int fbY1, int fbX2, 
             err += dx;
             y += sy;
         }
+    }
+}
+
+void drawBezier2(uint32_t* framebuffer, int fbWidth, int fbX1, int fbY1, int fbX2, int fbY2, int x1, int y1, int x2,
+                 int y2, int x3, int y3, int weight, uint32_t color, int div) {
+    if (fbX2 < std::min(std::min(x1, x2), x3) || fbY2 < std::min(std::min(y1, y2), y3) ||
+        std::max(std::max(x1, x2), x3) < fbX1 || std::max(std::max(y1, y2), y3) < fbY1)
+        return;
+
+    int xs = x1;
+    int ys = y1;
+    for (int i = 0; i < div; i++) {
+        double t = (double)(i + 1) / (double)div;
+        int xg = (int)((1 - t) * (1 - t) * x1 + 2 * t * (1 - t) * x2 + t * t * x3 + 0.5);
+        int yg = (int)((1 - t) * (1 - t) * y1 + 2 * t * (1 - t) * y2 + t * t * y3 + 0.5);
+        drawLine(framebuffer, fbWidth, fbX1, fbY1, fbX2, fbY2, xs, ys, xg, yg, weight, color);
+        xs = xg;
+        ys = yg;
     }
 }
 

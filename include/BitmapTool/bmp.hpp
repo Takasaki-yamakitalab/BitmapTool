@@ -46,6 +46,18 @@ struct Glyph {
     std::vector<std::vector<bool>> pixels;
 };
 
+struct Vec2 {
+    int x;
+    int y;
+};
+
+struct Rect {
+    int x1;
+    int y1;
+    int x2;
+    int y2;
+};
+
 #ifdef __ANDROID__
 constexpr uint32_t DEFAULT_FORWARD_COLOR = 0xFFFFBF00;
 #else
@@ -53,6 +65,7 @@ constexpr uint32_t DEFAULT_FORWARD_COLOR = 0xFF00BFFF;
 #endif
 
 constexpr uint32_t DEFAULT_BACKWARD_COLOR = 0x00000000;
+constexpr int DEFAULT_BEZIER_DIV = 20;
 
 // bmp.cpp
 Image loadBMP1bit(const std::string& filename);
@@ -69,6 +82,8 @@ void drawLine(uint32_t* framebuffer, int fbWidth, int fbHeight, int x1, int y1, 
               uint32_t color = DEFAULT_FORWARD_COLOR);
 void drawLine(uint32_t* framebuffer, int fbWidth, int fbHeight, int x1, int y1, int x2, int y2, int weight,
               uint32_t color = DEFAULT_FORWARD_COLOR);
+void drawBezier2(uint32_t* framebuffer, int fbWidth, int fbHeight, int x1, int y1, int x2, int y2, int x3, int y3,
+                 int weight = 1, uint32_t color = DEFAULT_FORWARD_COLOR, int div = DEFAULT_BEZIER_DIV);
 void drawRectangle(uint32_t* framebuffer, int fbWidth, int fbHeight, int x1, int y1, int x2, int y2, bool fill,
                    uint32_t color = DEFAULT_FORWARD_COLOR);
 void drawCircle(uint32_t* framebuffer, int fbWidth, int fbHeight, int x, int y, int r, bool fill,
@@ -84,6 +99,9 @@ void drawLine(uint32_t* framebuffer, int fbWidth, int fbX1, int fbY1, int fbX2, 
               int y2, uint32_t color = DEFAULT_FORWARD_COLOR);
 void drawLine(uint32_t* framebuffer, int fbWidth, int fbX1, int fbY1, int fbX2, int fbY2, int x1, int y1, int x2,
               int y2, int weight, uint32_t color = DEFAULT_FORWARD_COLOR);
+void drawBezier2(uint32_t* framebuffer, int fbWidth, int fbX1, int fbY1, int fbX2, int fbY2, int x1, int y1, int x2,
+                 int y2, int x3, int y3, int weight = 1, uint32_t color = DEFAULT_FORWARD_COLOR,
+                 int div = DEFAULT_BEZIER_DIV);
 void drawRectangle(uint32_t* framebuffer, int fbWidth, int fbX1, int fbY1, int fbX2, int fbY2, int x1, int y1, int x2,
                    int y2, bool fill, uint32_t color = DEFAULT_FORWARD_COLOR);
 void drawCircle(uint32_t* framebuffer, int fbWidth, int fbX1, int fbY1, int fbX2, int fbY2, int x, int y, int r,
@@ -108,5 +126,34 @@ void drawFormatString(uint32_t* framebuffer, int fbWidth, int fbHeight, int x, i
 // bmp_multibyte.cpp
 Image32 loadBMP32bit(const std::string& path);
 Image32 loadBMP32bit(const char* data, size_t size);
+
+// bmp_interface.cpp
+void drawGlyph(uint32_t* framebuffer, int fbWidth, int fbHeight, const Vec2& pos, const Glyph& g, int scale,
+               uint32_t color = DEFAULT_FORWARD_COLOR);
+void drawGlyph(uint32_t* framebuffer, int fbWidth, const Rect& rect, const Vec2& pos, const Glyph& g, int scale,
+               uint32_t color = DEFAULT_FORWARD_COLOR);
+void drawExtendGlyph(uint32_t* framebuffer, int fbWidth, int fbHeight, const Vec2& pos, const Glyph& g, int dstWidth,
+                     int dstHeight, uint32_t color = DEFAULT_FORWARD_COLOR);
+void drawExtendGlyph(uint32_t* framebuffer, int fbWidth, const Rect& rect, const Vec2& pos, const Glyph& g,
+                     int dstWidth, int dstHeight, uint32_t color = DEFAULT_FORWARD_COLOR);
+void drawLine(uint32_t* framebuffer, int fbWidth, int fbHeight, const Vec2& p1, const Vec2& p2, int weight = 1,
+              uint32_t color = DEFAULT_FORWARD_COLOR);
+void drawLine(uint32_t* framebuffer, int fbWidth, const Rect& rect, const Vec2& p1, const Vec2& p2, int weight = 1,
+              uint32_t color = DEFAULT_FORWARD_COLOR);
+void drawBezier2(uint32_t* framebuffer, int fbWidth, int fbHeight, const Vec2& p1, const Vec2& p2, const Vec2& p3,
+                 int weight = 1, uint32_t color = DEFAULT_FORWARD_COLOR, int div = DEFAULT_BEZIER_DIV);
+void drawBezier2(uint32_t* framebuffer, int fbWidth, const Rect& rect, const Vec2& p1, const Vec2& p2, const Vec2& p3,
+                 int weight = 1, uint32_t color = DEFAULT_FORWARD_COLOR, int div = DEFAULT_BEZIER_DIV);
+void drawRectangle(uint32_t* framebuffer, int fbWidth, int fbHeight, const Vec2& p1, const Vec2& p2, bool fill,
+                   uint32_t color = DEFAULT_FORWARD_COLOR);
+void drawRectangle(uint32_t* framebuffer, int fbWidth, const Rect& rect, const Vec2& p1, const Vec2& p2, bool fill,
+                   uint32_t color = DEFAULT_FORWARD_COLOR);
+void drawCircle(uint32_t* framebuffer, int fbWidth, int fbHeight, const Vec2& center, int r, bool fill,
+                uint32_t color = DEFAULT_FORWARD_COLOR);
+void drawCircle(uint32_t* framebuffer, int fbWidth, const Rect& rect, const Vec2& center, int r, bool fill,
+                uint32_t color = DEFAULT_FORWARD_COLOR);
+void drawImage(uint32_t* framebuffer, int fbWidth, int fbHeight, const Vec2& pos, const uint32_t* img, int imgWidth,
+               int imgHeight);
+
 }  // namespace bmp
 #endif
