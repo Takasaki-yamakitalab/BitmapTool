@@ -67,7 +67,7 @@ void drawString(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x1, int y1
     }
 }
 
-void drawFormatString(uint32_t* framebuffer, int fbWidth, int fbHeight, int x, int y, int scale, uint32_t color, const char* format, ...) {
+void drawFormatString(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x, int y, int scale, uint32_t color, const char* format, ...) {
     char buffer[256];
     va_list ap;
     va_start(ap, format);
@@ -76,6 +76,16 @@ void drawFormatString(uint32_t* framebuffer, int fbWidth, int fbHeight, int x, i
 #else
     vsprintf_s(buffer, sizeof(buffer), format, ap);
 #endif
-    drawString(framebuffer, fbWidth, fbHeight, x, y, buffer, scale, color);
+    drawString(frameBuffer, fbWidth, fbHeight, x, y, buffer, scale, color);
+}
+void drawFormatString(uint32_t* frameBuffer, int fbWidth, int fbHeight, int x, int y, int scale, uint32_t color,
+                      const char* format, va_list ap) {
+    char buffer[256];
+#ifdef __ANDROID__
+    vsprintf(buffer, format, ap);
+#else
+    vsprintf_s(buffer, sizeof(buffer), format, ap);
+#endif
+    drawString(frameBuffer, fbWidth, fbHeight, x, y, buffer, scale, color);
 }
 }
